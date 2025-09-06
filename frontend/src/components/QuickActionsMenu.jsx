@@ -109,6 +109,7 @@ const QuickActionsMenu = ({ isVisible, onClose, onActionSelect }) => {
         right: 0,
         bottom: 0,
         zIndex: 10000,
+        pointerEvents: isVisible ? 'auto' : 'none',
       }}
     >
       {/* Overlay de fondo con efecto de desenfoque */}
