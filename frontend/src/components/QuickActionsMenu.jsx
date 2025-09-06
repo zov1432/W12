@@ -10,7 +10,10 @@ const QuickActionsMenu = ({ isVisible, onClose, onActionSelect }) => {
   const navigate = useNavigate();
   const { toast } = useToast();
 
+  console.log('🎨 QuickActionsMenu render - isVisible:', isVisible, 'isAnimating:', isAnimating);
+
   useEffect(() => {
+    console.log('🎨 QuickActionsMenu visibility changed:', isVisible);
     if (isVisible) {
       setIsAnimating(true);
     } else {
