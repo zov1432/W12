@@ -18,6 +18,7 @@ import AudioDetailPage from './pages/AudioDetailPage';
 import SearchPage from './pages/SearchPage';
 import MomentsPage from './pages/MomentsPage';
 import TestFOMO from './TestFOMO';
+import TestLongPressPage from './pages/TestLongPressPage';
 import { Toaster } from './components/ui/toaster';
 import { createPoll } from './services/mockData';
 import { useToast } from './hooks/use-toast';
