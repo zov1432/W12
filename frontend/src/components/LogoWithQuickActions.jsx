@@ -9,6 +9,8 @@ const LogoWithQuickActions = ({ size = 24, className = "" }) => {
   const [isPressed, setIsPressed] = useState(false);
   const { toast } = useToast();
 
+  console.log('🎯 LogoWithQuickActions render - showQuickActions:', showQuickActions, 'isPressed:', isPressed);
+
   const handleLongPress = useCallback(() => {
     console.log('🎯 Long press detected - showing quick actions menu');
     setShowQuickActions(true);
