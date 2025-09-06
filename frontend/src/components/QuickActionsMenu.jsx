@@ -84,7 +84,12 @@ const QuickActionsMenu = ({ isVisible, onClose, onActionSelect }) => {
     }
   };
 
-  if (!isVisible && !isAnimating) return null;
+  if (!isVisible && !isAnimating) {
+    console.log('🎨 QuickActionsMenu not rendering - not visible and not animating');
+    return null;
+  }
+
+  console.log('🎨 QuickActionsMenu RENDERING - isVisible:', isVisible, 'isAnimating:', isAnimating);
 
   const actions = [
     {
