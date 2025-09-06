@@ -131,15 +131,23 @@ function AppContent() {
 function App() {
   return (
     <BrowserRouter>
-      <AuthProvider>
-        <FollowProvider>
-          <AddictionProvider>
-            <TikTokProvider>
-              <AppContent />
-            </TikTokProvider>
-          </AddictionProvider>
-        </FollowProvider>
-      </AuthProvider>
+      <Routes>
+        {/* Página de prueba pública - sin autenticación */}
+        <Route path="/test-longpress" element={<TestLongPressPage />} />
+        
+        {/* Todas las demás rutas requieren autenticación */}
+        <Route path="*" element={
+          <AuthProvider>
+            <FollowProvider>
+              <AddictionProvider>
+                <TikTokProvider>
+                  <AppContent />
+                </TikTokProvider>
+              </AddictionProvider>
+            </FollowProvider>
+          </AuthProvider>
+        } />
+      </Routes>
     </BrowserRouter>
   );
 }
