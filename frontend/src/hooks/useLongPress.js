@@ -1,21 +1,14 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useEffect } from 'react';
 
 const useLongPress = (onLongPress, onShortPress, delay = 500) => {
   const timeout = useRef();
   const preventClick = useRef(false);
   const isPointerDown = useRef(false);
   const touchStarted = useRef(false);
+  const startTime = useRef(0);
 
   const start = useCallback((event) => {
-    console.log('🔄 Long press start detected:', event.type);
-    
-    // Prevenir comportamiento por defecto de manera explícita (React 19 compatible)
-    if (event.preventDefault) {
-      event.preventDefault();
-    }
-    if (event.stopPropagation) {
-      event.stopPropagation();
-    }
+    console.log('🔄 Long press start detected:', event.type, 'at', Date.now());
     
     // Evitar múltiples inicios simultáneos (touch + mouse en React 19)
     if (event.type === 'touchstart') {
@@ -33,24 +26,33 @@ const useLongPress = (onLongPress, onShortPress, delay = 500) => {
 
     preventClick.current = false;
     isPointerDown.current = true;
+    startTime.current = Date.now();
 
     timeout.current = setTimeout(() => {
       if (isPointerDown.current) {
-        console.log('🎯 Long press detected - calling onLongPress');
-        onLongPress(event);
-        preventClick.current = true;
+        console.log('🎯 Long press threshold reached - calling onLongPress');
+        try {
+          onLongPress(event);
+          preventClick.current = true;
+        } catch (error) {
+          console.error('❌ Error in onLongPress callback:', error);
+        }
       }
     }, delay);
   }, [onLongPress, delay]);
 
   const clear = useCallback((event) => {
-    console.log('🔄 Long press clear detected:', event.type);
+    console.log('🔄 Long press clear detected:', event.type, 'at', Date.now());
+    
+    const duration = Date.now() - startTime.current;
+    console.log('⏱️ Press duration:', duration, 'ms');
     
     isPointerDown.current = false;
     
     // Reset touchStarted después de un breve delay para evitar conflictos
     if (event.type === 'touchend' || event.type === 'touchcancel') {
       setTimeout(() => {
+        console.log('🔄 Resetting touchStarted flag');
         touchStarted.current = false;
       }, 100);
     }
@@ -61,16 +63,20 @@ const useLongPress = (onLongPress, onShortPress, delay = 500) => {
     }
 
     // Si no fue un long press y hay callback para short press
-    if (!preventClick.current && onShortPress && event.type !== 'mouseleave') {
+    if (!preventClick.current && onShortPress && duration < delay && event.type !== 'mouseleave') {
       console.log('👆 Short press detected - calling onShortPress');
-      onShortPress(event);
+      try {
+        onShortPress(event);
+      } catch (error) {
+        console.error('❌ Error in onShortPress callback:', error);
+      }
     }
 
     // Reset del flag
     setTimeout(() => {
       preventClick.current = false;
     }, 100);
-  }, [onShortPress]);
+  }, [onShortPress, delay]);
 
   const cancel = useCallback((event) => {
     console.log('❌ Long press cancelled:', event?.type);
@@ -85,48 +91,73 @@ const useLongPress = (onLongPress, onShortPress, delay = 500) => {
     preventClick.current = false;
   }, []);
 
-  // Implementación con pointer events como fallback para mejor compatibilidad React 19
-  const handlePointerDown = useCallback((event) => {
-    console.log('🎯 Pointer down detected');
-    start(event);
-  }, [start]);
-
-  const handlePointerUp = useCallback((event) => {
-    console.log('🎯 Pointer up detected');
-    clear(event);
-  }, [clear]);
-
-  const handlePointerCancel = useCallback((event) => {
-    console.log('🎯 Pointer cancel detected');
-    cancel(event);
-  }, [cancel]);
+  // Cleanup al desmontar el componente
+  useEffect(() => {
+    return () => {
+      if (timeout.current) {
+        clearTimeout(timeout.current);
+      }
+    };
+  }, []);
 
   return {
-    // Eventos principales
-    onMouseDown: start,
-    onMouseUp: clear,
-    onMouseLeave: cancel,
-    onTouchStart: start,
-    onTouchEnd: clear,
-    onTouchCancel: cancel,
+    // Eventos principales con manejo explícito
+    onMouseDown: useCallback((event) => {
+      console.log('🖱️ onMouseDown triggered');
+      // Prevenir comportamiento por defecto de manera explícita
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      if (event && typeof event.stopPropagation === 'function') {
+        event.stopPropagation();
+      }
+      start(event);
+    }, [start]),
     
-    // Pointer events como fallback para React 19
-    onPointerDown: handlePointerDown,
-    onPointerUp: handlePointerUp,
-    onPointerCancel: handlePointerCancel,
-    onPointerLeave: cancel,
+    onMouseUp: useCallback((event) => {
+      console.log('🖱️ onMouseUp triggered');
+      clear(event);
+    }, [clear]),
     
-    onClick: (event) => {
+    onMouseLeave: useCallback((event) => {
+      console.log('🖱️ onMouseLeave triggered');
+      cancel(event);
+    }, [cancel]),
+    
+    onTouchStart: useCallback((event) => {
+      console.log('👆 onTouchStart triggered');
+      // Prevenir comportamiento por defecto de manera explícita
+      if (event && typeof event.preventDefault === 'function') {
+        event.preventDefault();
+      }
+      if (event && typeof event.stopPropagation === 'function') {
+        event.stopPropagation();
+      }
+      start(event);
+    }, [start]),
+    
+    onTouchEnd: useCallback((event) => {
+      console.log('👆 onTouchEnd triggered');
+      clear(event);
+    }, [clear]),
+    
+    onTouchCancel: useCallback((event) => {
+      console.log('👆 onTouchCancel triggered');
+      cancel(event);
+    }, [cancel]),
+    
+    onClick: useCallback((event) => {
+      console.log('🖱️ onClick triggered, preventClick:', preventClick.current);
       if (preventClick.current) {
         console.log('🚫 Preventing click after long press');
-        if (event.preventDefault) {
+        if (event && typeof event.preventDefault === 'function') {
           event.preventDefault();
         }
-        if (event.stopPropagation) {
+        if (event && typeof event.stopPropagation === 'function') {
           event.stopPropagation();
         }
       }
-    }
+    }, [])
   };
 };
 
