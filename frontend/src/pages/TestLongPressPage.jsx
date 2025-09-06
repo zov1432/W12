@@ -1,7 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import LogoWithQuickActions from '../components/LogoWithQuickActions';
+import QuickActionsMenu from '../components/QuickActionsMenu';
 
 const TestLongPressPage = () => {
+  const [showTestMenu, setShowTestMenu] = useState(false);
+  
   return (
     <div className="min-h-screen bg-gray-100 flex items-center justify-center">
       <div className="text-center space-y-8">
@@ -23,6 +26,17 @@ const TestLongPressPage = () => {
           <p className="text-sm text-gray-500 mt-4">
             ⬆️ Mantén presionado este logo
           </p>
+        </div>
+        
+        {/* Botón de prueba directo */}
+        <div className="bg-white p-6 rounded-lg shadow-lg max-w-md mx-auto">
+          <h3 className="font-semibold text-gray-900 mb-4">Test Directo del Menú:</h3>
+          <button
+            onClick={() => setShowTestMenu(true)}
+            className="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg"
+          >
+            Mostrar Menú Directamente
+          </button>
         </div>
         
         <div className="bg-white p-6 rounded-lg shadow-lg max-w-md mx-auto">
@@ -52,6 +66,13 @@ const TestLongPressPage = () => {
           ⬆️ Logo fijo (como en Feed)
         </div>
       </div>
+      
+      {/* Test menu directo */}
+      <QuickActionsMenu 
+        isVisible={showTestMenu}
+        onClose={() => setShowTestMenu(false)}
+        onActionSelect={(action) => console.log('Action selected:', action)}
+      />
     </div>
   );
 };
