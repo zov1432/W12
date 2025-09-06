@@ -120,6 +120,7 @@ const QuickActionsMenu = ({ isVisible, onClose, onActionSelect }) => {
         style={{
           background: 'rgba(0, 0, 0, 0.7)',
           backdropFilter: 'blur(10px)',
+          WebkitBackdropFilter: 'blur(10px)', // Safari support
         }}
         onClick={onClose}
       />
