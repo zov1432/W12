@@ -67,11 +67,34 @@ const LogoWithQuickActions = ({ size = 24, className = "" }) => {
         className={`${className} flex items-center justify-center cursor-pointer select-none transition-all duration-200 ${
           isPressed ? 'scale-95' : 'hover:scale-105'
         }`}
-        onMouseDown={() => setIsPressed(true)}
-        onMouseUp={() => setIsPressed(false)}
-        onMouseLeave={() => setIsPressed(false)}
-        onTouchStart={() => setIsPressed(true)}
-        onTouchEnd={() => setIsPressed(false)}
+        onMouseDown={(e) => {
+          console.log('🖱️ MouseDown on logo');
+          setIsPressed(true);
+        }}
+        onMouseUp={(e) => {
+          console.log('🖱️ MouseUp on logo');
+          setIsPressed(false);
+        }}
+        onMouseLeave={(e) => {
+          console.log('🖱️ MouseLeave on logo');
+          setIsPressed(false);
+        }}
+        onTouchStart={(e) => {
+          console.log('👆 TouchStart on logo');
+          setIsPressed(true);
+        }}
+        onTouchEnd={(e) => {
+          console.log('👆 TouchEnd on logo');
+          setIsPressed(false);
+        }}
+        onPointerDown={(e) => {
+          console.log('🎯 PointerDown on logo');
+          setIsPressed(true);
+        }}
+        onPointerUp={(e) => {
+          console.log('🎯 PointerUp on logo');
+          setIsPressed(false);
+        }}
         style={{ 
           width: `${size}px`, 
           height: `${size}px`,
@@ -79,6 +102,7 @@ const LogoWithQuickActions = ({ size = 24, className = "" }) => {
           WebkitUserSelect: 'none',
           WebkitTouchCallout: 'none',
           WebkitTapHighlightColor: 'transparent',
+          touchAction: 'none', // Importante para React 19 y pointer events
         }}
         title="Mantén presionado para acciones rápidas"
       >
